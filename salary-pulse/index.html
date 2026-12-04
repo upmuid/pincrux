@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>샐러리 · Sellery</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="app-icon.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="app-icon.jpg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">Sellery</span>
+        <span class="brand-sub" id="mode-indicator">실시간 급여 계산기</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sim-toggle" class="text-btn" type="button" aria-pressed="false">시뮬레이션</button>
+        <button id="btn-boss-key" class="text-btn" type="button" title="업무 화면으로 위장 (Esc)">위장</button>
+        <button id="btn-open-settings" class="primary-pill-btn" type="button">급여 설정</button>
+      </div>
+    </header>
+
+    <!-- Simulation Scrubber -->
+    <section id="sim-bar" class="sim-bar hidden" aria-label="시간 시뮬레이션">
+      <div class="sim-head">
+        <span>가상 시간 미리보기</span>
+        <strong id="sim-time-label" class="mono">14:30</strong>
+      </div>
+      <input id="sim-slider" type="range" min="0" max="1439" value="870" step="1">
+    </section>
+
+    <main class="main-feed">
+      <!-- Hero Salary Card -->
+      <section class="hero-card" aria-label="실시간 급여 현황">
+        <div class="hero-top-row">
+          <span id="live-pill" class="status-tag">
+            <span class="status-dot"></span>
+            <span id="live-status-text">근무 중</span>
+          </span>
+          <span id="per-second-rate" class="rate-text mono">+₩0.00 / 초</span>
+        </div>
+
+        <div class="hero-main">
+          <p class="hero-caption">오늘 지금까지 번 돈</p>
+          <div class="hero-amount mono" aria-live="polite">
+            <span id="month-int">₩0</span><span id="month-dec" class="hero-dec">.00</span>
+          </div>
+          <p class="today-sub">
+            이번 달 누적 <strong id="today-earned" class="mono">₩0</strong> ·
+            <span id="time-to-leave" class="mono">퇴근까지 --:--:--</span>
+          </p>
+        </div>
+
+        <div class="work-progress">
+          <div class="progress-track">
+            <div id="workday-progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="workday-pct" class="mono">오늘 근무 0.0%</span>
+            <span id="payday-dday" class="payday-tag mono">월급날 D-0</span>
+          </div>
+        </div>
+
+        <p id="cheer-quote" class="cheer-line">오늘도 한 걸음씩 차곡차곡 쌓이고 있어요.</p>
+      </section>
+
+      <!-- Today Item Conversion List -->
+      <section class="items-section" aria-label="오늘 소비 환산 리스트">
+        <ul id="item-list" class="item-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Disguised Boss-Key View -->
+  <div id="boss-view" class="boss-view hidden" aria-hidden="true">
+    <header class="boss-header">
+      <div>
+        <span class="boss-tag">INTERNAL · Q1 2027</span>
+        <h1>Operations &amp; Latency KPI Monitor</h1>
+      </div>
+      <button id="btn-exit-boss" class="boss-exit-btn" type="button">복귀 (Esc)</button>
+    </header>
+    <div class="boss-grid">
+      <div class="boss-kpi"><span>API Availability</span><strong>99.98%</strong></div>
+      <div class="boss-kpi"><span>P95 Latency</span><strong>42 ms</strong></div>
+      <div class="boss-kpi"><span>Active Workers</span><strong>18 / 20</strong></div>
+      <div class="boss-kpi"><span>Error Budget</span><strong>94.2%</strong></div>
+    </div>
+    <div class="boss-table-wrap">
+      <table class="boss-table">
+        <thead>
+          <tr><th>Service</th><th>Region</th><th>Throughput</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>auth-gateway</td><td>ap-northeast-2</td><td>12.4k rpm</td><td>Healthy</td></tr>
+          <tr><td>billing-sync</td><td>ap-northeast-2</td><td>3.1k rpm</td><td>Healthy</td></tr>
+          <tr><td>telemetry-ingest</td><td>us-west-2</td><td>28.9k rpm</td><td>Nominal</td></tr>
+          <tr><td>report-worker</td><td>ap-northeast-2</td><td>840 rpm</td><td>Idle</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="salary-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="modal-title">급여 및 근무 시간 설정</h2>
+        <button id="btn-close-modal" class="close-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="salary-form" class="sheet-form" autocomplete="off">
+        <div class="field-group">
+          <label for="monthlySalary">세후 월급 (원)</label>
+          <div class="preset-row" data-presets="salary">
+            <button type="button" class="preset-chip" data-val="2500000">250만</button>
+            <button type="button" class="preset-chip" data-val="3500000">350만</button>
+            <button type="button" class="preset-chip" data-val="4500000">450만</button>
+            <button type="button" class="preset-chip" data-val="6000000">600만</button>
+          </div>
+          <input id="monthlySalary" type="number" inputmode="numeric" min="100000" step="50000" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="payday">월급날 (일)</label>
+            <input id="payday" type="number" inputmode="numeric" min="1" max="31" required>
+          </div>
+          <div class="field-group">
+            <label for="workDays">월 근무일수</label>
+            <input id="workDays" type="number" inputmode="numeric" min="1" max="31" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>출퇴근 시간</label>
+          <div class="preset-row" data-presets="hours">
+            <button type="button" class="preset-chip" data-start="08:00" data-end="17:00">08–17시</button>
+            <button type="button" class="preset-chip" data-start="09:00" data-end="18:00">09–18시</button>
+            <button type="button" class="preset-chip" data-start="10:00" data-end="19:00">10–19시</button>
+          </div>
+          <div class="field-row">
+            <input id="workStart" type="time" required>
+            <input id="workEnd" type="time" required>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button id="btn-reset-salary" class="btn-secondary" type="button">초기화</button>
+          <button id="btn-save-salary" class="btn-primary" type="submit">적용하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
